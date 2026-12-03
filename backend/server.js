@@ -3,19 +3,21 @@ const dotenv = require('dotenv')
 const cors = require('cors');
 const axios = require('axios');
 const multer  = require('multer')
-const nodemailer = require ('nodemailer');
+const { MailtrapClient } = require("mailtrap");
+
 
 dotenv.config()
 
 //Variables
-const endpoint = process.env.EMAIL_DOMAIN
-const port = process.env.EMAIL_PORT || 4800
-const recipient = process.env.EMAIL_RECIPIENT
-const sender = process.env.EMAIL_SENDER
-const template = process.env.EMAIL_TEMPLATE
-const token = process.env.EMAIL_TOKEN
+const ENDPOINT = process.env.EMAIL_DOMAIN
+const PORT = process.env.EMAIL_PORT || 4800
+const RECIPIENT = process.env.EMAIL_RECIPIENT
+const SENDER = process.env.EMAIL_SENDER
+const TEMPLATE = process.env.EMAIL_TEMPLATE
+const TOKEN = process.env.EMAIL_TOKEN
+const SANDBOX_ID = process.env.EMAIL_SANBOX_ID
 
-//Setting up to recieve files from FE
+//Setting up to receive files from FE
 const storage = multer.memoryStorage()
 const upload = multer({ storage })
 
@@ -44,75 +46,41 @@ app.post(`/api/email-form`, upload.single('file'), async (req, res) => {
 
     let base64pdf = req.file.buffer.toString('base64')
 
-	var transport = nodemailer.createTransport({
-		host: "sandbox.smtp.mailtrap.io",
-		port: 2525,
-		auth: {
-			user: "2bb13247f1a687",
-			pass: process.env.EMAIL_TEST_PSWD
-		}
-	});
+const client = new MailtrapClient({
+  token: TOKEN,
+  sandbox: true,
+  sandboxId: SANDBOX_ID,
+});
 
-	transport.sendMail({
-		from: "Private Person <from@example.com>",
-		to: "A Test User <to@example.com>",
-		subject: "Hello from Mailtrap",
-		text: "This is a test e-mail message."
-	}, (error, info) => {
-		if (error) {
-			return console.log(error);
-		}
-		console.log("Message sent: %s", info.messageId);
-	});
+const sender = {
+  email: SENDER,
+  name: "Mailtrap Test",
+};
+const recipients = [
+  {
+    email: RECIPIENT,
+  }
+];
 
-	/*
-    //For email service:
-    const data = {
-        from: {
-            email: sender,
-            name: 'Mailtrap Tests'
-        },
-        to: [{
-            email: recipient
-        }],
-        template_uuid: template,
-        template_variables: {
-            'owner': {
-                'first_name': `${formData.owner1_first_name}`,
-                'last_name': `${formData.owner1_last_name}`    
-            },
-            'pdf': req.file
-        },
-        attachments: [
-            {
-                content: base64pdf, 
-                filename: pdfName,
-                type: req.file.mimetype
-            }]
-    }
+client
+  .send({
+    from: sender,
+    to: recipients,
+    template_uuid: TEMPLATE,
+    template_variables: {
+      "owner": {"first_name":"Test_Owner_First_name","last_name":"Test_Owner_Last_name"},
+    },
+    attachments: [
+    {
+      content: base64pdf, 
+      filename: pdfName,
+      type: req.file.mimetype
+    }]
 
-    //Call for email api to send form:
-    return await axios.post(`${endpoint}/api/send`, data, {
-        headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-            'Api-Token': token
-        }
-    })
-        .then(() => {
-            return res.status(200).json({
-                message: `Owner form emailed successfully`
-            })
-        })
-        .catch(err =>{
-            return res.status(500).json({
-                message: `API - error in sending owner form through email`,
-                error: err.response.data
-            })
-        })
-	*/
+  })
+  .then(console.log, console.error);
 })
 
-app.listen(port, () => {
-    console.log(`Server on port ${port}`)
+app.listen(PORT, () => {
+    console.log(`Server on port ${PORT}`)
 })
