@@ -1,6 +1,5 @@
 import axios from "axios"
 
-
 export default async function emailForm(props){
     const { pdfBlob, pdfName, formData } = props
 
@@ -46,5 +45,4 @@ export default async function emailForm(props){
     catch(err){
         console.log(`Axios - There was an error:`, err)
     }
-    
 }
