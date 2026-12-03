@@ -49,7 +49,7 @@ app.post(`/api/email-form`, upload.single('file'), async (req, res) => {
 
     const client = new MailtrapClient({
         token: TOKEN,
-        sandbox: true,
+        sandbox: false,
         sandboxId: SANDBOX_ID,
     });
 
