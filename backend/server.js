@@ -9,8 +9,8 @@ const { MailtrapClient } = require("mailtrap");
 dotenv.config()
 
 //Variables
+const port = process.env.EMAIL_PORT || 4800
 const ENDPOINT = process.env.EMAIL_DOMAIN
-const PORT = process.env.EMAIL_PORT || 4800
 const RECIPIENT = process.env.EMAIL_RECIPIENT
 const SENDER = process.env.EMAIL_SENDER
 const TEMPLATE = process.env.EMAIL_TEMPLATE
@@ -30,7 +30,7 @@ app.use(express.urlencoded({ extended: true }))
 
 app.get(`/api`, (__, res) => {
     res.status(200).json({
-        message: `API is running on port ${PORT}!`
+        message: `API is running on port ${port}!`
     })
 })
 
@@ -81,6 +81,6 @@ client
   .then(console.log, console.error);
 })
 
-app.listen(PORT, () => {
-    console.log(`Server on port ${PORT}`)
+app.listen(port, () => {
+    console.log(`Server on port ${port}`)
 })
