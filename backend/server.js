@@ -30,7 +30,7 @@ app.use(express.urlencoded({ extended: true }))
 
 app.get(`/api`, (__, res) => {
     res.status(200).json({
-        message: `API is running on port ${port}!`
+        message: `API is running on port ${PORT}!`
     })
 })
 
