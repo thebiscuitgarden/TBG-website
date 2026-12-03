@@ -39,6 +39,7 @@ app.get(`/api/email-form`, (__, res) => {
         message: `/api/email-form is running`
     })
 })
+
 app.post(`/api/email-form`, upload.single('file'), async (req, res) => {
     let { pdfName, formData } = req.body
     //To get formData information
@@ -46,39 +47,39 @@ app.post(`/api/email-form`, upload.single('file'), async (req, res) => {
 
     let base64pdf = req.file.buffer.toString('base64')
 
-const client = new MailtrapClient({
-  token: TOKEN,
-  sandbox: true,
-  sandboxId: SANDBOX_ID,
-});
+    const client = new MailtrapClient({
+        token: TOKEN,
+        sandbox: true,
+        sandboxId: SANDBOX_ID,
+    });
 
-const sender = {
-  email: SENDER,
-  name: "Mailtrap Test",
-};
-const recipients = [
-  {
-    email: RECIPIENT,
-  }
-];
+    const sender = {
+        email: SENDER,
+        name: "Mailtrap Test",
+    };
+    const recipients = [
+        {
+            email: RECIPIENT,
+        }
+    ];
 
-client
-  .send({
-    from: sender,
-    to: recipients,
-    template_uuid: TEMPLATE,
-    template_variables: {
-      "owner": {"first_name":"Test_Owner_First_name","last_name":"Test_Owner_Last_name"},
-    },
-    attachments: [
-    {
-      content: base64pdf, 
-      filename: pdfName,
-      type: req.file.mimetype
-    }]
+    client
+        .send({
+            from: sender,
+            to: recipients,
+            template_uuid: TEMPLATE,
+            template_variables: {
+                "owner": {"first_name":"Test_Owner_First_name","last_name":"Test_Owner_Last_name"},
+            },
+            attachments: [
+            {
+                content: base64pdf, 
+                filename: pdfName,
+                type: req.file.mimetype
+            }]
 
-  })
-  .then(console.log, console.error);
+      })
+      .then(console.log, console.error);
 })
 
 app.listen(port, () => {
